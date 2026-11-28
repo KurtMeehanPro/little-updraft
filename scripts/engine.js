@@ -37,5 +37,5 @@
   }
   const api = { C, Game, circleRect };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.Flappy = api;
+  else root.LittleUpdraft = api;
 })(globalThis);

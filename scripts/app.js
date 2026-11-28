@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { Game, C } = Flappy;
+  const { Game, C } = LittleUpdraft;
   const game = new Game();
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
