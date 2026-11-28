@@ -7,7 +7,8 @@
   let best = 0, paused = false, last = null, drift = 0, wasOver = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function overlay(badge, heading, message, button) {
-    $('overlay').hidden = false; $('badge').hidden = false; $('badge').textContent = badge; $('heading').textContent = heading;
+    $('overlay').hidden = false; $('overlay').classList.remove('overlay--ready');
+    $('badge').textContent = badge; $('heading').hidden = false; $('heading').textContent = heading;
     $('message').textContent = message; $('start').textContent = button;
   }
   function sync() {

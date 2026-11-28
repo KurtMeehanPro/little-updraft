@@ -25,3 +25,8 @@ main{touch-action:manipulation}
   user-select: none;
   touch-action: manipulation;
 }
+
+/* On takeoff only, put the action directly below the ready badge. */
+.overlay:not(.overlay--ready) #start { order: 1; }
+.overlay--ready #start { margin: 18px 0 16px; }
+.overlay--ready p { margin-bottom: 0; }
