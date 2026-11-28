@@ -33,7 +33,33 @@
   $('start').addEventListener('click', act);
   $('flap').addEventListener('click', act);
   $('pause').addEventListener('click', togglePause);
-  canvas.addEventListener('pointerdown', event => { event.preventDefault(); act(); });
+  canvas.addEventListener('pointerdown', event => {
+    if (event.isPrimary === false || event.button !== 0) return;
+    event.preventDefault();
+    act();
+  });
+
+  // Some iOS WebKit releases still smart-zoom on canvas despite touch-action.
+  // Cancel only a completed one-finger tap; pointerdown already flapped.
+  let canvasTap = null;
+  canvas.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    canvasTap = event.touches.length === 1 && event.changedTouches.length === 1
+      ? { id: touch.identifier, x: touch.clientX, y: touch.clientY, start: event.timeStamp }
+      : null;
+  }, { passive: true });
+  const isNearCanvasTap = touch => canvasTap && touch.identifier === canvasTap.id
+    && Math.hypot(touch.clientX - canvasTap.x, touch.clientY - canvasTap.y) <= 12;
+  canvas.addEventListener('touchmove', event => {
+    if (event.touches.length !== 1 || !isNearCanvasTap(event.touches[0])) canvasTap = null;
+  }, { passive: true });
+  canvas.addEventListener('touchcancel', () => { canvasTap = null; }, { passive: true });
+  canvas.addEventListener('touchend', event => {
+    const quickTap = event.touches.length === 0 && event.changedTouches.length === 1
+      && isNearCanvasTap(event.changedTouches[0]) && event.timeStamp - canvasTap.start <= 350;
+    canvasTap = null;
+    if (quickTap && event.cancelable) event.preventDefault();
+  }, { passive: false });
   document.addEventListener('keydown', event => {
     if (event.code === 'Space' && !event.repeat) { event.preventDefault(); act(); }
     if (event.code === 'KeyP' && !event.repeat) togglePause();
