@@ -14,3 +14,11 @@ button{touch-action:manipulation;min-height:44px}
   h2{font-size:26px}.overlay p{font-size:12px;margin-bottom:16px}
   footer{margin-top:10px;font-size:8px}
 }
+
+/* Keep rapid taps from selecting the score or opening Safari's text menu. */
+.cabinet {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
