@@ -1,0 +1,80 @@
+(function () {
+  'use strict';
+  const { Game, C } = Flappy;
+  const game = new Game();
+  const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  let best = 0, paused = false, last = null, drift = 0, wasOver = false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function overlay(badge, heading, message, button) {
+    $('overlay').hidden = false; $('badge').textContent = badge; $('heading').textContent = heading;
+    $('message').textContent = message; $('start').textContent = button;
+  }
+  function sync() {
+    $('score').textContent = String(game.score).padStart(2, '0');
+    $('best').textContent = String(best).padStart(2, '0');
+    $('pause').disabled = game.state !== 'playing';
+    $('pause').textContent = paused ? '▶' : 'Ⅱ';
+    $('pause').setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
+  }
+  function act() {
+    if (paused) { togglePause(); return; }
+    if (game.state === 'over') { game.reset(); wasOver = false; }
+    game.flap(); $('overlay').hidden = true;
+    $('status').textContent = 'Flying. Space or tap to flap. P to pause.'; sync();
+  }
+  function togglePause() {
+    if (game.state !== 'playing') return;
+    paused = !paused; last = null;
+    if (paused) overlay('TAKE A BREATHER', 'A moment in the sky.', 'Your flight is waiting right here.', 'Keep flying ↗');
+    else $('overlay').hidden = true;
+    $('status').textContent = paused ? 'Paused.' : 'Flight resumed.'; sync();
+  }
+  $('start').addEventListener('click', act);
+  $('flap').addEventListener('click', act);
+  $('pause').addEventListener('click', togglePause);
+  canvas.addEventListener('pointerdown', event => { event.preventDefault(); act(); });
+  document.addEventListener('keydown', event => {
+    if (event.code === 'Space' && !event.repeat) { event.preventDefault(); act(); }
+    if (event.code === 'KeyP' && !event.repeat) togglePause();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing' && !paused) togglePause(); last = null; });
+  window.addEventListener('blur', () => { if (game.state === 'playing' && !paused) togglePause(); });
+  function rect(x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+  function ellipse(x, y, rx, ry, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
+  function cloud(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ellipse(0,0,30,10,'#fffdf1a0'); ellipse(-12,-8,15,14,'#fffdf1a0'); ellipse(10,-11,19,17,'#fffdf1a0'); ctx.restore(); }
+  function tower(x, y, h, top) {
+    if (h <= 0) return;
+    rect(x,y,C.pipeWidth,h,'#709c74'); rect(x+6,y,10,h,'#8eb58a'); rect(x+C.pipeWidth-8,y,8,h,'#527e60');
+    const capY = top ? y+h-20 : y;
+    rect(x-4,capY,C.pipeWidth+8,20,'#456f53'); rect(x-4,capY+3,C.pipeWidth+8,10,'#92b284');
+    for (let yy = y+36; yy < y+h-23; yy += 40) { rect(x+22,yy,2,10,'#5f8b66'); rect(x+34,yy+6,15,2,'#5f8b66'); }
+    for (let i=0;i<5;i++) { const xx=x+5+i*13, yy=top?y+h+1:y-1; ellipse(xx, yy, 7, 4, '#b8c58c'); }
+  }
+  function draw() {
+    const sky = ctx.createLinearGradient(0,0,0,C.floor); sky.addColorStop(0,'#b9d9d1'); sky.addColorStop(1,'#edf0c7'); rect(0,0,C.width,C.height,sky);
+    ellipse(334,100,42,42,'#f8edb7'); ellipse(334,100,55,55,'#fff7d324');
+    cloud(80-(drift*9)%550,115,.9); cloud(330-(drift*6)%550,200,.65); cloud(530-(drift*9)%550,115,.9);
+    ctx.fillStyle='#bbd0a4';ctx.beginPath();ctx.moveTo(0,480);ctx.quadraticCurveTo(90,350,195,465);ctx.quadraticCurveTo(320,350,420,450);ctx.lineTo(420,574);ctx.lineTo(0,574);ctx.fill();
+    ctx.fillStyle='#9eba91';ctx.beginPath();ctx.moveTo(0,525);ctx.quadraticCurveTo(150,435,300,515);ctx.quadraticCurveTo(380,460,420,500);ctx.lineTo(420,574);ctx.lineTo(0,574);ctx.fill();
+    for(let i=0;i<10;i++){const x=((i*57-drift*22)%570+570)%570-50;rect(x,540,2,34,'#7b9d7d');ellipse(x-4,550,5,2,'#7b9d7d');ellipse(x+5,544,6,3,'#7b9d7d');}
+    for(const p of game.pipes){tower(p.x,0,p.center-C.gap/2,true);tower(p.x,p.center+C.gap/2,C.floor-p.center-C.gap/2,false);}
+    rect(0,C.floor,C.width,6,'#486e53');rect(0,C.floor+6,C.width,7,'#b8c888');rect(0,C.floor+13,C.width,53,'#ded8b6');
+    for(let i=0;i<16;i++)rect(((i*31-drift*50)%496+496)%496-30,604,14,2,'#c4bc99');
+    const bob=game.state==='ready'&&!reducedMotion?Math.sin(drift*3)*7:0;
+    ctx.save();ctx.translate(C.birdX,game.y+bob);ctx.rotate(game.state==='ready'?-.1:Math.max(-.45,Math.min(1.1,game.velocity/650)));
+    ellipse(-2,3,18,15,'#b8753d');ellipse(0,0,18,15,'#f2bc5d');ellipse(3,6,12,8,'#ffe2a0');
+    const wing= reducedMotion?0:Math.sin(drift*24)*3;ellipse(-8,3+wing,9,6,'#d78d46');
+    ctx.fillStyle='#d6753d';ctx.beginPath();ctx.moveTo(15,-1);ctx.lineTo(27,4);ctx.lineTo(15,7);ctx.fill();
+    ellipse(9,-5,5,6,'#fff8df');ellipse(11,-5,2,3,'#28463e');ellipse(12,-6,0.8,1,'#fff');
+    ctx.fillStyle='#e7a74d';ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-25,-6);ctx.lineTo(-23,6);ctx.closePath();ctx.fill();ctx.restore();
+    if(game.state==='playing'&&!paused){ctx.textAlign='center';ctx.font='800 54px system-ui';ctx.fillStyle='#294f4440';ctx.fillText(game.score,211,83);ctx.fillStyle='#fffbea';ctx.fillText(game.score,210,81);}
+  }
+  function frame(now) {
+    const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;
+    if(!paused){if(game.state!=='over')drift+=Math.min(dt,.1);game.update(dt);}
+    if(game.state==='over'&&!wasOver){wasOver=true;best=Math.max(best,game.score);overlay('FLIGHT COMPLETE',game.score?'Nicely flown.':'A little more lift.',`You cleared ${game.score} ${game.score===1?'gap':'gaps'}. Session best: ${best}.`, 'Fly again ↗');$('status').textContent=`Flight complete. Score ${game.score}. Activate Fly again or press Space to restart.`;}
+    sync();draw();window.requestAnimationFrame(frame);
+  }
+  sync(); window.requestAnimationFrame(frame);
+})();
