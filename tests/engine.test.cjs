@@ -38,18 +38,18 @@ test('seeded autopilot passes multiple gaps; spacing and score remain consistent
  assert.equal(g.state,'playing');assert.ok(g.score>=10);for(let i=1;i<g.pipes.length;i++)assert.ok(Math.abs(g.pipes[i].x-g.pipes[i-1].x-C.spacing)<2);
 });
 
-test('hard speed compounds every ten towers, caps at double, and resets for a retry', () => {
+test('hard speed compounds every five towers, caps at triple, and resets for a retry', () => {
  const g = new Game(() => .5);
  g.start('hard');
- for (const [score, multiplier] of [[0,1],[9,1],[10,1.05],[50,1.05**5],[140,1.05**14],[150,2],[400,2]]) {
+ for (const [score, multiplier] of [[0,1],[4,1],[5,1.05],[10,1.05**2],[114,1.05**22],[115,3],[120,3],[400,3]]) {
    g.score = score;
    assert.equal(g.speed, C.speed * multiplier);
  }
- g.score = 150;
+ g.score = 115;
  g.nextX = 1000;
  g.pipes = [{x: 450, center: 280, scored: false}];
  g.update(C.step);
- assert.ok(Math.abs(g.pipes[0].x - (450 - 2 * C.speed * C.step)) < 1e-8);
+ assert.ok(Math.abs(g.pipes[0].x - (450 - 3 * C.speed * C.step)) < 1e-8);
  g.reset();
  assert.equal(g.mode, 'hard');
  assert.equal(g.speed, C.speed);

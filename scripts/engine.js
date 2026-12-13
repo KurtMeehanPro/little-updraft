@@ -39,7 +39,7 @@
     }
     get speed() {
       if (this.mode !== 'hard') return C.speed;
-      return C.speed * Math.min(2, 1.05 ** Math.floor(this.score / 10));
+      return C.speed * Math.min(3, 1.05 ** Math.floor(this.score / 5));
     }
     reset(mode = this.mode ?? 'normal') { this.mode = mode; this.state = 'ready'; this.y = 270; this.velocity = 0; this.score = 0; this.time = 0; this.accumulator = 0; this.pipes = []; this.nextX = 480; }
     flap() { if (this.state === 'over') return; if (this.state === 'ready') this.state = 'playing'; this.velocity = C.flap; }
