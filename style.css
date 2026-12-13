@@ -34,3 +34,9 @@ main{touch-action:manipulation}
 .mode-picker button:disabled{background:#dce5ce;color:#496050;cursor:default}
 .mode-picker small{display:block;font-size:9px;margin-top:2px}
 #change-mode{background:transparent;color:#305343;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:5px}
+
+/* Highlight actual speed increases without moving the score bar or the game. */
+#speed-box{border-radius:7px;padding:4px 5px;white-space:nowrap}
+#speed-box.speed-up{background:#f6ddb4;color:#723817}
+#speed-box{flex:1.25}
+@media(max-width:360px){.scorebar{gap:7px}#speed{font-size:19px}}

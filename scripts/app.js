@@ -5,6 +5,8 @@
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
   const best = { normal: 0, hard: 0 };
+  const modeLabels = { normal: 'NORMAL', hard: 'HARD', insane: 'INSANE' };
+  let lastSpeed = C.speed, speedCueUntil = 0;
   let paused = false, last = null, drift = 0, wasOver = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function overlay(badge, heading, message, button) {
@@ -33,9 +35,25 @@
     $('status').textContent = (game.mode === 'hard' ? 'Hard flight. ' : 'Flying. ') + 'Space or tap to flap. P to pause.';
     sync();
   }
+  function syncSpeed() {
+    const speed = game.speed;
+    const display = `${Math.round(speed / C.speed * 100) / 100}×`;
+    const active = game.state === 'playing' && !paused;
+    if (active && speed > lastSpeed) {
+      speedCueUntil = game.time + 1;
+      $('speed-status').textContent = `Speed up: ${display}`;
+    } else if (!active || speed < lastSpeed) {
+      speedCueUntil = 0;
+      $('speed-status').textContent = '';
+    }
+    $('speed').textContent = display;
+    $('speed-box').classList.toggle('speed-up', active && game.time < speedCueUntil);
+    lastSpeed = speed;
+  }
   function sync() {
     $('score').textContent = String(game.score).padStart(2, '0');
-    $('flight-label').textContent = game.mode === 'hard' ? 'HARD FLIGHT' : 'FLIGHT';
+    $('flight-label').textContent = modeLabels[game.mode];
+    syncSpeed();
     $('best').textContent = String(best[game.mode]).padStart(2, '0');
     $('pause').disabled = game.state !== 'playing';
     $('pause').textContent = paused ? '▶' : 'Ⅱ';
