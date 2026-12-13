@@ -1,19 +1,42 @@
 (function () {
   'use strict';
-  const { Game, C } = LittleUpdraft;
+  const { Game, C, towerOpening } = LittleUpdraft;
   const game = new Game();
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
-  let best = 0, paused = false, last = null, drift = 0, wasOver = false;
+  const best = { normal: 0, hard: 0 };
+  let paused = false, last = null, drift = 0, wasOver = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function overlay(badge, heading, message, button) {
-    $('overlay').hidden = false; $('overlay').classList.remove('overlay--ready');
-    $('badge').textContent = badge; $('heading').hidden = false; $('heading').textContent = heading;
+    $('overlay').hidden = false; $('badge').textContent = badge; $('heading').textContent = heading;
     $('message').textContent = message; $('start').textContent = button;
+    $('modes').hidden = true; $('start').hidden = false;
+    $('change-mode').hidden = game.state !== 'over';
+  }
+  function showModes() {
+    game.reset('normal'); wasOver = false; last = null;
+    $('overlay').hidden = false; $('modes').hidden = false;
+    $('start').hidden = true; $('change-mode').hidden = true;
+    $('badge').textContent = 'READY FOR TAKEOFF';
+    $('heading').textContent = 'Let’s fly.';
+    $('message').textContent = 'Flap through the garden towers.';
+    $('status').textContent = 'Choose Normal or Hard.';
+    sync();
+  }
+  function startMode(mode) {
+    wasOver = false; last = null;
+    game.start(mode);
+    announceFlight();
+  }
+  function announceFlight() {
+    $('overlay').hidden = true;
+    $('status').textContent = (game.mode === 'hard' ? 'Hard flight. ' : 'Flying. ') + 'Space or tap to flap. P to pause.';
+    sync();
   }
   function sync() {
     $('score').textContent = String(game.score).padStart(2, '0');
-    $('best').textContent = String(best).padStart(2, '0');
+    $('flight-label').textContent = game.mode === 'hard' ? 'HARD FLIGHT' : 'FLIGHT';
+    $('best').textContent = String(best[game.mode]).padStart(2, '0');
     $('pause').disabled = game.state !== 'playing';
     $('pause').textContent = paused ? '▶' : 'Ⅱ';
     $('pause').setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
@@ -21,8 +44,7 @@
   function act() {
     if (paused) { togglePause(); return; }
     if (game.state === 'over') { game.reset(); wasOver = false; }
-    game.flap(); $('overlay').hidden = true;
-    $('status').textContent = 'Flying. Space or tap to flap. P to pause.'; sync();
+    game.flap(); announceFlight();
   }
   function togglePause() {
     if (game.state !== 'playing') return;
@@ -32,6 +54,9 @@
     $('status').textContent = paused ? 'Paused.' : 'Flight resumed.'; sync();
   }
   $('start').addEventListener('click', act);
+  $('normal').addEventListener('click', () => startMode('normal'));
+  $('hard').addEventListener('click', () => startMode('hard'));
+  $('change-mode').addEventListener('click', showModes);
   $('flap').addEventListener('click', act);
   $('pause').addEventListener('click', togglePause);
   canvas.addEventListener('pointerdown', event => {
@@ -62,7 +87,11 @@
     if (quickTap && event.cancelable) event.preventDefault();
   }, { passive: false });
   document.addEventListener('keydown', event => {
-    if (event.code === 'Space' && !event.repeat) { event.preventDefault(); act(); }
+    if (event.code === 'Space') {
+      if (event.target?.closest?.('button') && !event.target.matches('#flap')) return;
+      event.preventDefault();
+      if (!event.repeat) act();
+    }
     if (event.code === 'KeyP' && !event.repeat) togglePause();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing' && !paused) togglePause(); last = null; });
@@ -85,7 +114,11 @@
     ctx.fillStyle='#bbd0a4';ctx.beginPath();ctx.moveTo(0,480);ctx.quadraticCurveTo(90,350,195,465);ctx.quadraticCurveTo(320,350,420,450);ctx.lineTo(420,574);ctx.lineTo(0,574);ctx.fill();
     ctx.fillStyle='#9eba91';ctx.beginPath();ctx.moveTo(0,525);ctx.quadraticCurveTo(150,435,300,515);ctx.quadraticCurveTo(380,460,420,500);ctx.lineTo(420,574);ctx.lineTo(0,574);ctx.fill();
     for(let i=0;i<10;i++){const x=((i*57-drift*22)%570+570)%570-50;rect(x,540,2,34,'#7b9d7d');ellipse(x-4,550,5,2,'#7b9d7d');ellipse(x+5,544,6,3,'#7b9d7d');}
-    for(const p of game.pipes){tower(p.x,0,p.center-C.gap/2,true);tower(p.x,p.center+C.gap/2,C.floor-p.center-C.gap/2,false);}
+    for (const p of game.pipes) {
+      const { top, bottom } = towerOpening(p);
+      tower(p.x, 0, top, true);
+      tower(p.x, bottom, C.floor - bottom, false);
+    }
     rect(0,C.floor,C.width,6,'#486e53');rect(0,C.floor+6,C.width,7,'#b8c888');rect(0,C.floor+13,C.width,53,'#ded8b6');
     for(let i=0;i<16;i++)rect(((i*31-drift*50)%496+496)%496-30,604,14,2,'#c4bc99');
     const bob=game.state==='ready'&&!reducedMotion?Math.sin(drift*3)*7:0;
@@ -100,7 +133,14 @@
   function frame(now) {
     const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;
     if(!paused){if(game.state!=='over')drift+=Math.min(dt,.1);game.update(dt);}
-    if(game.state==='over'&&!wasOver){wasOver=true;best=Math.max(best,game.score);overlay('FLIGHT COMPLETE',game.score?'Nicely flown.':'A little more lift.',`You cleared ${game.score} ${game.score===1?'gap':'gaps'}. Session best: ${best}.`, 'Fly again ↗');$('status').textContent=`Flight complete. Score ${game.score}. Activate Fly again or press Space to restart.`;}
+    if (game.state === 'over' && !wasOver) {
+      wasOver = true;
+      best[game.mode] = Math.max(best[game.mode], game.score);
+      overlay(game.mode === 'hard' ? 'HARD FLIGHT COMPLETE' : 'FLIGHT COMPLETE',
+        game.score ? 'Nicely flown.' : 'A little more lift.',
+        `You cleared ${game.score} ${game.score === 1 ? 'gap' : 'gaps'}. Session best: ${best[game.mode]}.`, 'Fly again ↗');
+      $('status').textContent = `Flight complete. Score ${game.score}. Activate Fly again or press Space to restart.`;
+    }
     sync();draw();window.requestAnimationFrame(frame);
   }
   sync(); window.requestAnimationFrame(frame);

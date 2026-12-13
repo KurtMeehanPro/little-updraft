@@ -4,6 +4,8 @@ A small bird. A little nerve. One more try.
 
 [Play Little Updraft](https://kurtmeehanpro.github.io/little-updraft/). Tap, click, or press Space to flap through the garden towers.
 
+**Normal** is the original flight. **Hard** starts at the same speed, then gets 5% faster every ten towers, up to twice as fast. After 50 towers, some openings widen and close; after 100 they appear more often. They never get tighter than Normal. **Insane** is not playable yet.
+
 ## Project purpose
 
 Little Updraft is an AI-assisted browser game prototype inspired by Flappy Bird. Its simple, real-time gameplay made it a practical way to test responsive touch, mouse, and keyboard controls on phones and desktops.
