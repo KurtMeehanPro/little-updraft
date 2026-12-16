@@ -30,9 +30,11 @@ main{touch-action:manipulation}
 .mode-picker{display:flex;gap:7px;justify-content:center;padding:0 8px;width:100%}
 .mode-picker[hidden],#start[hidden],#change-mode[hidden]{display:none}
 .mode-picker button{background:#244f43;color:#fffaf0;border-radius:10px;padding:8px clamp(8px,3vw,17px);font-size:13px;font-weight:750;line-height:1.1}
-.mode-picker #hard{background:#96471f}
+.mode-picker #normal{background:#266348;color:#fff}
+.mode-picker #hard{background:#806000;color:#fff}
+.mode-picker #insane{background:#a52330;color:#fff}
+.mode-picker #insane:disabled{opacity:.72;cursor:default}
 .mode-picker button:disabled{background:#dce5ce;color:#496050;cursor:default}
-.mode-picker small{display:block;font-size:9px;margin-top:2px}
 #change-mode{background:transparent;color:#305343;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:5px}
 
 /* Highlight actual speed increases without moving the score bar or the game. */
