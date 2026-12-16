@@ -10,14 +10,16 @@ A small bird. A little nerve. One more try.
 
 Little Updraft is an AI-assisted browser game prototype inspired by Flappy Bird. Its simple, real-time gameplay made it a practical way to test responsive touch, mouse, and keyboard controls on phones and desktops.
 
-The project established a baseline for hosting, deploying, and updating a playable browser demo on GitHub Pages before adding the complexity of an interactive machine learning project. The game runs on the page with no accounts, tracking, or external assets.
+The project established a baseline for hosting, deploying, and updating a playable browser demo on GitHub Pages before adding the complexity of an interactive machine learning project. The game runs on the page with no accounts, analytics cookies, or external assets.
+
+The game sends page-load and flight events to Cloudflare to measure play. Visits use a temporary, random ID that is not shared across page loads. Analytics failure does not stop the game.
 
 ## Run the tests
 
 From the repository root, with Node.js 20 or newer:
 
 ```sh
-node --test tests/app.test.cjs tests/engine.test.cjs
+node --test tests/*.cjs analytics/*.test.mjs
 ```
 
-The tests use Node's built-in runner. They exercise the game engine and controls without loading the live site or installing packages.
+The tests use Node's built-in runner. They exercise the game engine, controls, and analytics without loading the live site or installing packages.
