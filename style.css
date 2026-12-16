@@ -40,3 +40,5 @@ main{touch-action:manipulation}
 #speed-box.speed-up{background:#f6ddb4;color:#723817}
 #speed-box{flex:1.25}
 @media(max-width:360px){.scorebar{gap:7px}#speed{font-size:19px}}
+
+.analytics-notice{max-width:42ch;margin:.75rem auto 0;text-align:center;font-size:.8rem;line-height:1.45}
