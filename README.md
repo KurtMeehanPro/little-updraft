@@ -23,3 +23,16 @@ node --test tests/*.cjs analytics/*.test.mjs
 ```
 
 The tests use Node's built-in runner. They exercise the game engine, controls, and analytics without loading the live site or installing packages.
+
+### Scripted Insane playtest
+
+The regular Node suite checks that the game maintains valid state and the correct speed ramp while a scripted pilot flies. The scripted flight must clear the first five calm gates. The speed rules are verified separately in the engine tests.
+
+On macOS with the Xcode command-line tools and Python 3, run the actual game page offline in WebKit:
+
+```sh
+./tools/insane-playtest/run.sh
+./tools/insane-playtest/run.sh --repeatable
+```
+
+The default takes the game's normal random course, tower, wind and swatch draws. The optional repeatable run fixes the course, tower types and wind for debugging; cosmetic draws remain random. Both report gates, speed and whether the pilot crashed or ran out of test time. Clearing fewer than five gates fails the smoke check. Higher scores are reported, not graded. Game or browser errors still fail the check. The runner sends no analytics and is not loaded in the player-facing page.

@@ -1,14 +1,14 @@
 (function () {
   'use strict';
   const { Game, C, towerOpening } = LittleUpdraft;
-  const game = new Game();
   // Optional browser setup before app.js: load analytics.js and supply a callback.
   const analytics = window.LittleUpdraftAnalytics?.createAnalytics({
     send: window.LittleUpdraftSend
   });
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
-  const best = { normal: 0, hard: 0 };
+  const best = { normal: 0, hard: 0, insane: 0 };
+  const game = new Game(Math.random, { experimentalInsane: true });
   const modeLabels = { normal: 'NORMAL', hard: 'HARD', insane: 'INSANE' };
   let lastSpeed = C.speed, speedCueUntil = 0;
   let paused = false, last = null, drift = 0, wasOver = false;
@@ -26,7 +26,7 @@
     $('badge').textContent = 'READY FOR TAKEOFF';
     $('heading').textContent = 'Let’s fly.';
     $('message').textContent = 'Flap through the garden towers.';
-    $('status').textContent = 'Choose Normal or Hard.';
+    $('status').textContent = 'Choose Normal, Hard, or Insane.';
     sync();
   }
   function startMode(mode) {
@@ -38,7 +38,7 @@
   }
   function announceFlight() {
     $('overlay').hidden = true;
-    $('status').textContent = (game.mode === 'hard' ? 'Hard flight. ' : 'Flying. ') + 'Space or tap to flap. P to pause.';
+    $('status').textContent = ({ normal: 'Flying. ', hard: 'Hard flight. ', insane: 'Insane flight. ' }[game.mode]) + 'Space or tap to flap. P to pause.';
     sync();
   }
   function syncSpeed() {
@@ -89,6 +89,9 @@
   $('start').addEventListener('click', act);
   $('normal').addEventListener('click', () => startMode('normal'));
   $('hard').addEventListener('click', () => startMode('hard'));
+  const drawInsanePair = makeInsanePainter($('insane'));
+  $('insane').addEventListener('click', () => startMode('insane'));
+  $('status').textContent = 'Choose Normal, Hard, or Insane.';
   $('change-mode').addEventListener('click', showModes);
   $('flap').addEventListener('click', act);
   $('pause').addEventListener('click', togglePause);
@@ -147,6 +150,94 @@
     for (let yy = y+36; yy < y+h-23; yy += 40) { rect(x+22,yy,2,10,'#5f8b66'); rect(x+34,yy+6,15,2,'#5f8b66'); }
     for (let i=0;i<5;i++) { const xx=x+5+i*13, yy=top?y+h+1:y-1; ellipse(xx, yy, 7, 4, '#b8c58c'); }
   }
+  const windLabels = { calm: 'No wind', tailwind: 'Tailwind', headwind: 'Headwind' };
+  const windColors = { calm: '#454b52', tailwind: '#5ce45b', headwind: '#a92430' };
+  function windCue(wind) {
+    const width = 164;
+    rect((C.width - width) / 2, C.floor + 22, width, 35, windColors[wind]);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = wind === 'tailwind' ? '#132631' : '#fffbea';
+    ctx.font = '800 21px system-ui';
+    ctx.fillText(windLabels[wind], C.width / 2, C.floor + 39.5);
+  }
+  function makeInsanePainter(button) {
+    const fills = new WeakMap();
+    const bytes = new Uint8Array(4);
+    const textures = [];
+    const fallback = '#709c74';
+
+    // Tile positions are generated from assets/insane-tower-fills/manifest.json.
+    const atlases = [["set-01.webp",[[0,0],[132,0],[264,0],[396,0],[528,0],[0,396],[132,396],[264,396],[396,396]]],["set-02.webp",[[0,0],[132,0],[264,0],[396,0],[528,0],[0,396],[132,396],[264,396],[396,396],[528,396]]],["set-03.webp",[[0,0],[132,0],[264,0],[396,0],[528,0],[0,396],[132,396],[264,396],[396,396],[528,396]]],["set-04.webp",[[0,0],[132,0],[264,0],[396,0],[528,0],[0,396],[132,396],[264,396],[396,396],[528,396]]]];
+    if (window.Image) {
+      let pending = atlases.length, offset = 0;
+      for (const [name, cells] of atlases) {
+        const atlas = new window.Image();
+        const first = offset;
+        offset += cells.length;
+        function ready() { if (--pending === 0) button.disabled = false; }
+        atlas.onload = () => {
+          for (const [i, [sx, sy]] of cells.entries()) {
+            const strip = document.createElement('canvas');
+            strip.width = C.pipeWidth;
+            strip.height = C.floor;
+            const pen = strip.getContext('2d');
+            if (!pen) continue;
+            for (let y = 0; y < strip.height; y += 198) {
+              pen.drawImage(atlas, sx, sy, 132, 396, 0, y, strip.width, 198);
+            }
+            textures[first + i] = strip;
+          }
+          ready();
+        };
+        atlas.onerror = ready;
+        atlas.src = 'assets/insane-tower-fills/' + name;
+      }
+    } else button.disabled = false;
+
+    function roll() {
+      // Rejection sampling keeps the 10 fill slots and 39 swatches uniform.
+      // This is completely separate from the course and wind RNGs.
+      if (!window.crypto?.getRandomValues) return fallback;
+      do { window.crypto.getRandomValues(bytes); } while (bytes[0] >= 250);
+      const slot = bytes[0] % 10;
+      if (slot < 4) return `rgb(${bytes[1]},${bytes[2]},${bytes[3]})`;
+      if (slot >= 8) return null; // Outline only: leave the actual scenery visible.
+      let swatch = bytes[1];
+      while (swatch >= 234) {
+        window.crypto.getRandomValues(bytes);
+        swatch = bytes[1];
+      }
+      return textures[swatch % 39] ?? fallback;
+    }
+
+    function half(x, y, h, fill) {
+      if (h <= 0) return;
+      const w = C.pipeWidth;
+      // Both strokes are fully inside the hitbox, with a one-pixel overlap.
+      // The center also overlaps the inner stroke to prevent subpixel seams.
+      if (h > 8 && fill !== null) {
+        if (typeof fill === 'string') rect(x+4, y+4, w-8, h-8, fill);
+        else ctx.drawImage(fill, 4, y+4, w-8, h-8, x+4, y+4, w-8, h-8);
+      }
+      ctx.strokeStyle = '#132631';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x+2, y+2, w-4, h-4);
+      ctx.strokeStyle = '#fffde9';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x+4, y+4, w-8, h-8);
+    }
+
+    return (pair, top, bottom) => {
+      if (!fills.has(pair)) fills.set(pair, roll());
+      const fill = fills.get(pair);
+      ctx.save();
+      half(pair.x, 0, top, fill);
+      half(pair.x, bottom, C.floor - bottom, fill);
+      ctx.restore();
+    };
+  }
+
   function draw() {
     const sky = ctx.createLinearGradient(0,0,0,C.floor); sky.addColorStop(0,'#b9d9d1'); sky.addColorStop(1,'#edf0c7'); rect(0,0,C.width,C.height,sky);
     ellipse(334,100,42,42,'#f8edb7'); ellipse(334,100,55,55,'#fff7d324');
@@ -156,6 +247,10 @@
     for(let i=0;i<10;i++){const x=((i*57-drift*22)%570+570)%570-50;rect(x,540,2,34,'#7b9d7d');ellipse(x-4,550,5,2,'#7b9d7d');ellipse(x+5,544,6,3,'#7b9d7d');}
     for (const p of game.pipes) {
       const { top, bottom } = towerOpening(p);
+      if (drawInsanePair && game.mode === 'insane') {
+        drawInsanePair(p, top, bottom);
+        continue;
+      }
       tower(p.x, 0, top, true);
       tower(p.x, bottom, C.floor - bottom, false);
     }
@@ -168,7 +263,21 @@
     ctx.fillStyle='#d6753d';ctx.beginPath();ctx.moveTo(15,-1);ctx.lineTo(27,4);ctx.lineTo(15,7);ctx.fill();
     ellipse(9,-5,5,6,'#fff8df');ellipse(11,-5,2,3,'#28463e');ellipse(12,-6,0.8,1,'#fff');
     ctx.fillStyle='#e7a74d';ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-25,-6);ctx.lineTo(-23,6);ctx.closePath();ctx.fill();ctx.restore();
-    if(game.state==='playing'&&!paused){ctx.textAlign='center';ctx.font='800 54px system-ui';ctx.fillStyle='#294f4440';ctx.fillText(game.score,211,83);ctx.fillStyle='#fffbea';ctx.fillText(game.score,210,81);}
+    if (game.state === 'playing' && !paused) {
+      ctx.textAlign='center';ctx.font='800 54px system-ui';
+      ctx.fillStyle='#294f4440';ctx.fillText(game.score,211,83);
+      // A full-range RGB tower can be pure white behind the score.
+      if (drawInsanePair && game.mode === 'insane') {
+        ctx.save(); ctx.strokeStyle = '#132631'; ctx.lineWidth = 4;
+        ctx.strokeText(game.score, 210, 81); ctx.restore();
+      }
+      ctx.fillStyle='#fffbea';ctx.fillText(game.score,210,81);
+    }
+    if (game.mode === 'insane' && game.state === 'playing') {
+      ctx.save();
+      windCue(game.wind);
+      ctx.restore();
+    }
   }
   function frame(now) {
     const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;
@@ -177,7 +286,7 @@
       wasOver = true;
       analytics?.endFlight();
       best[game.mode] = Math.max(best[game.mode], game.score);
-      overlay(game.mode === 'hard' ? 'HARD FLIGHT COMPLETE' : 'FLIGHT COMPLETE',
+      overlay({ normal: 'FLIGHT COMPLETE', hard: 'HARD FLIGHT COMPLETE', insane: 'INSANE FLIGHT COMPLETE' }[game.mode],
         game.score ? 'Nicely flown.' : 'A little more lift.',
         `You cleared ${game.score} ${game.score === 1 ? 'gap' : 'gaps'}. Session best: ${best[game.mode]}.`, 'Fly again ↗');
       $('status').textContent = `Flight complete. Score ${game.score}. Activate Fly again or press Space to restart.`;

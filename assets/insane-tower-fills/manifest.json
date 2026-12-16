@@ -1,0 +1,318 @@
+{
+  "tileWidth": 132,
+  "tileHeight": 396,
+  "fills": [
+    {
+      "id": "starry-night",
+      "atlas": "set-01.webp",
+      "x": 0,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "tie-dye",
+      "atlas": "set-01.webp",
+      "x": 132,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "checkerboard",
+      "atlas": "set-01.webp",
+      "x": 264,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "rainbow-vertical",
+      "atlas": "set-01.webp",
+      "x": 396,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "rainbow-horizontal",
+      "atlas": "set-01.webp",
+      "x": 528,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "rainbow-diagonal",
+      "atlas": "set-01.webp",
+      "x": 0,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "sky-and-clouds",
+      "atlas": "set-01.webp",
+      "x": 132,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "green-code-rain",
+      "atlas": "set-01.webp",
+      "x": 264,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "lorem-ipsum",
+      "atlas": "set-01.webp",
+      "x": 396,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "giant-zipper",
+      "atlas": "set-02.webp",
+      "x": 0,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "all-eyes-open",
+      "atlas": "set-02.webp",
+      "x": 132,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "lava-lamp",
+      "atlas": "set-02.webp",
+      "x": 264,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "double-helix",
+      "atlas": "set-02.webp",
+      "x": 396,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "pancake-short-stack",
+      "atlas": "set-02.webp",
+      "x": 528,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "citrus-press",
+      "atlas": "set-02.webp",
+      "x": 0,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "x-ray-aquarium",
+      "atlas": "set-02.webp",
+      "x": 132,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "shattered-stained-glass",
+      "atlas": "set-02.webp",
+      "x": 264,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "venus-flytrap",
+      "atlas": "set-02.webp",
+      "x": 396,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "folded-paper-origami",
+      "atlas": "set-02.webp",
+      "x": 528,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "swiss-cheese",
+      "atlas": "set-03.webp",
+      "x": 0,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "magma-crust",
+      "atlas": "set-03.webp",
+      "x": 132,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "octopus-tentacle",
+      "atlas": "set-03.webp",
+      "x": 264,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "art-deco-fans",
+      "atlas": "set-03.webp",
+      "x": 396,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "watermelon",
+      "atlas": "set-03.webp",
+      "x": 528,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "crazy-plumbing",
+      "atlas": "set-03.webp",
+      "x": 0,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "monster-fur",
+      "atlas": "set-03.webp",
+      "x": 132,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "ancient-ruins",
+      "atlas": "set-03.webp",
+      "x": 264,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "bowling-alley-carpet",
+      "atlas": "set-03.webp",
+      "x": 396,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "stacked-dominoes",
+      "atlas": "set-03.webp",
+      "x": 528,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "birthday-cake",
+      "atlas": "set-04.webp",
+      "x": 0,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "circuit-board",
+      "atlas": "set-04.webp",
+      "x": 132,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "monarch-wings",
+      "atlas": "set-04.webp",
+      "x": 264,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "honeycomb",
+      "atlas": "set-04.webp",
+      "x": 396,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "stacked-book-spines",
+      "atlas": "set-04.webp",
+      "x": 528,
+      "y": 0,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "topographic-map",
+      "atlas": "set-04.webp",
+      "x": 0,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "rubber-duck-flotilla",
+      "atlas": "set-04.webp",
+      "x": 132,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "knotted-wood-grain",
+      "atlas": "set-04.webp",
+      "x": 264,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "quilt-applique-shapes",
+      "atlas": "set-04.webp",
+      "x": 396,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    },
+    {
+      "id": "ocean-foam",
+      "atlas": "set-04.webp",
+      "x": 528,
+      "y": 396,
+      "width": 132,
+      "height": 396
+    }
+  ]
+}
