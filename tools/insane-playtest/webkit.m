@@ -30,7 +30,7 @@ static BOOL approved(NSURLRequest *req){
     NSDictionary *mime=@{@"js":@"application/javascript",@"mjs":@"application/javascript",@"css":@"text/css",@"png":@"image/png",@"svg":@"image/svg+xml",@"webp":@"image/webp",@"jpg":@"image/jpeg",@"jpeg":@"image/jpeg",@"avif":@"image/avif",@"html":@"text/html"};
     NSString *type=mime[u.pathExtension.lowercaseString];
     NSString *file=[base stringByAppendingPathComponent:u.path].stringByStandardizingPath.stringByResolvingSymlinksInPath;
-    BOOL safe=approved(r) && type && [file hasPrefix:[base stringByAppendingString:@"/"]] && ![u.lastPathComponent isEqual:@"analytics-live.js"];
+    BOOL safe=approved(r) && type && [file hasPrefix:[base stringByAppendingString:@"/"]] && ![u.lastPathComponent isEqual:@"analytics-live.js"] && ![u.lastPathComponent isEqual:@"analytics-km.js"];
     NSData *bytes=safe?[NSData dataWithContentsOfFile:file]:nil;
     if(!bytes) {
        fprintf(stderr,"Blocked or missing asset: %s\n",u.path.UTF8String);
@@ -40,7 +40,7 @@ static BOOL approved(NSURLRequest *req){
     if([type isEqual:@"text/html"]){
        NSString *html=[[NSString alloc]initWithData:bytes encoding:NSUTF8StringEncoding];
        html=[html stringByReplacingOccurrencesOfString:@"<head>" withString:@"<head><meta http-equiv=\"x-dns-prefetch-control\" content=\"off\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'none';base-uri 'none';form-action 'none'\">"];
-       NSRegularExpression *live=[NSRegularExpression regularExpressionWithPattern:@"<script[^>]*analytics-live\\.js[^>]*>\\s*</script>" options:NSRegularExpressionCaseInsensitive error:nil];
+       NSRegularExpression *live=[NSRegularExpression regularExpressionWithPattern:@"<script[^>]*analytics-(?:live|km)\\.js[^>]*>\\s*</script>" options:NSRegularExpressionCaseInsensitive error:nil];
        html=[live stringByReplacingMatchesInString:html options:0 range:NSMakeRange(0,html.length) withTemplate:@""];
        bytes=[html dataUsingEncoding:NSUTF8StringEncoding];
     }
